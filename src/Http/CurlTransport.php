@@ -28,8 +28,10 @@ final class CurlTransport implements Transport
             CURLOPT_CUSTOMREQUEST => $request->method,
             CURLOPT_HTTPHEADER => $headerLines,
             CURLOPT_RETURNTRANSFER => true,
+            // A API nunca redireciona; um 3xx vira erro no HttpClient (seguir trocaria POST por GET).
             CURLOPT_FOLLOWLOCATION => false,
             CURLOPT_TIMEOUT_MS => (int) round($request->timeout * 1000),
+            CURLOPT_CONNECTTIMEOUT_MS => (int) round(min($request->connectTimeout, $request->timeout) * 1000),
             CURLOPT_HEADERFUNCTION => static function ($curl, string $line) use (&$responseHeaders): int {
                 $parts = explode(':', $line, 2);
                 if (count($parts) === 2) {

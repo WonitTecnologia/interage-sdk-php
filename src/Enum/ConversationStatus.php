@@ -17,4 +17,6 @@ enum ConversationStatus: string
     case Queue = 'queue';
     /** Em atendimento por um agente humano. */
     case Attending = 'attending';
+    /** Atendida pelo celular (coexistência do WhatsApp Business). */
+    case Coex = 'coex';
 }

@@ -14,6 +14,8 @@ final class Contact
     /**
      * @param array<string, mixed> $customInfo Campos personalizados (chave = key do campo cadastrado na central).
      * @param list<ContactIdentity> $identities
+     * @param string $visibility Obsoleto: a API não devolve mais (quem vê cada contato é definido pelos grupos de contatos); sempre ''.
+     * @param list<ContactLabel> $labels Etiquetas atribuídas ao contato.
      */
     public function __construct(
         public readonly string $id,
@@ -27,6 +29,7 @@ final class Contact
         public readonly array $identities,
         public readonly \DateTimeImmutable $createdAt,
         public readonly \DateTimeImmutable $updatedAt,
+        public readonly array $labels = [],
     ) {
     }
 
@@ -44,10 +47,11 @@ final class Contact
             Data::nullableString($data, 'company'),
             Data::map($data, 'custom_info'),
             Data::bool($data, 'replace_name'),
-            Data::string($data, 'visibility'),
+            '', // visibility saiu da API
             Data::list($data, 'identities', static fn (array $i): ContactIdentity => ContactIdentity::fromArray($i)),
             Data::date($data, 'created_at'),
             Data::date($data, 'updated_at'),
+            Data::list($data, 'labels', static fn (array $i): ContactLabel => ContactLabel::fromArray($i)),
         );
     }
 }

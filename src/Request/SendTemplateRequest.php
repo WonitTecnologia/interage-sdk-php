@@ -21,6 +21,10 @@ final class SendTemplateRequest
      * @param string|null  $mediaType      image | video | document.
      * @param string|null  $mediaFilename  Nome do arquivo (para document).
      * @param string|null  $assignedUserId Quando informado, cria um atendimento outbound atribuído ao agente.
+     * @param int|null     $queueId        Fila do atendimento criado (exige $assignedUserId).
+     * @param string|null  $idempotencyKey Header Idempotency-Key (até 128 caracteres): por 24h, repetir a chave
+     *                                     devolve a resposta original sem enviar de novo. Uma chave por envio;
+     *                                     repita a mesma ao tentar de novo após timeout.
      */
     public function __construct(
         public readonly string $to,
@@ -32,6 +36,8 @@ final class SendTemplateRequest
         public readonly ?string $mediaType = null,
         public readonly ?string $mediaFilename = null,
         public readonly ?string $assignedUserId = null,
+        public readonly ?int $queueId = null,
+        public readonly ?string $idempotencyKey = null,
     ) {
     }
 
@@ -57,6 +63,7 @@ final class SendTemplateRequest
             'media_type' => $this->mediaType,
             'media_filename' => $this->mediaFilename,
             'assigned_user_id' => $this->assignedUserId,
+            'queue_id' => $this->queueId,
         ]);
     }
 }

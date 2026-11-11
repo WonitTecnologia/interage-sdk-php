@@ -33,21 +33,24 @@ final class Campaigns
      */
     public function create(CreateCampaignRequest $request): CreateCampaignResult
     {
-        $data = $this->http->postMultipart(
+        $result = $this->http->postMultipart(
             self::PATH,
             $request->toFields(),
             'file',
             $request->fileName,
             $request->fileContent,
             'text/csv',
+            $request->idempotencyKey,
         );
-        return CreateCampaignResult::fromArray($data ?? []);
+        // A criação repetida com a mesma Idempotency-Key responde 200 (a nova, 201).
+        $replayed = $result->replayed || $result->response->statusCode === 200;
+        return CreateCampaignResult::fromArray($result->requireData(), $replayed);
     }
 
     /**
      * Lista as campanhas do tenant.
      *
-     * @param string|null                $search   Busca por nome.
+     * @param string|null                $search   Busca por nome, UUID ou canal.
      * @param CampaignStatus|string|null $status   Filtra por status.
      * @param int|null                   $pageSize Padrão 10, máximo 100.
      * @param string|null                $cursor   Page::$nextCursor da página anterior (ignora $page).
@@ -68,7 +71,7 @@ final class Campaigns
             'page_size' => $pageSize,
             'cursor' => $cursor,
         ]);
-        return Page::fromArray($data ?? [], static fn (array $i): Campaign => Campaign::fromArray($i));
+        return Page::fromArray($data, static fn (array $i): Campaign => Campaign::fromArray($i));
     }
 
     /**
@@ -76,7 +79,7 @@ final class Campaigns
      */
     public function get(string $id): Campaign
     {
-        return Campaign::fromArray($this->http->get(self::PATH . '/' . rawurlencode($id)) ?? []);
+        return Campaign::fromArray($this->http->get(self::PATH . '/' . rawurlencode($id)));
     }
 
     /**
@@ -124,6 +127,6 @@ final class Campaigns
      */
     private function transition(string $id, string $action): Campaign
     {
-        return Campaign::fromArray($this->http->patch(self::PATH . '/' . rawurlencode($id) . '/' . $action) ?? []);
+        return Campaign::fromArray($this->http->patch(self::PATH . '/' . rawurlencode($id) . '/' . $action));
     }
 }

@@ -12,7 +12,8 @@ use WonitTecnologia\Interage\Internal\Data;
 final class ActiveCall
 {
     /**
-     * @param int $duration Segundos.
+     * @param string $channel  Obsoleto: a API não devolve mais; sempre ''. Identifique a chamada por $callId.
+     * @param int    $duration Segundos.
      */
     public function __construct(
         public readonly string $callId,
@@ -46,7 +47,7 @@ final class ActiveCall
         return new self(
             Data::string($data, 'call_id'),
             Data::string($data, 'unique_id'),
-            Data::string($data, 'channel'),
+            '', // channel saiu da API
             Data::nullableString($data, 'protocol_number'),
             Data::nullableString($data, 'direction'),
             Data::nullableString($data, 'caller_id_num'),

@@ -36,7 +36,7 @@ final class Messages
     public function listInstances(?int $page = null, ?int $pageSize = null): Page
     {
         $data = $this->http->get(self::PATH . '/instances', ['page' => $page, 'page_size' => $pageSize]);
-        return Page::fromArray($data ?? [], static fn (array $i): Instance => Instance::fromArray($i));
+        return Page::fromArray($data, static fn (array $i): Instance => Instance::fromArray($i));
     }
 
     /**
@@ -64,36 +64,42 @@ final class Messages
             'page' => $page,
             'page_size' => $pageSize,
         ]);
-        return Page::fromArray($data ?? [], static fn (array $i): Template => Template::fromArray($i));
+        return Page::fromArray($data, static fn (array $i): Template => Template::fromArray($i));
     }
 
     /**
      * Envia um template HSM aprovado.
      *
+     * @throws \WonitTecnologia\Interage\Exception\SendFailedException o provedor recusou o envio (502).
      * @throws InterageException
      */
     public function sendTemplate(SendTemplateRequest $request): SendTemplateResult
     {
-        return SendTemplateResult::fromArray($this->http->post(self::PATH . '/templates/send', $request->toArray()) ?? []);
+        $result = $this->http->postWithResult(self::PATH . '/templates/send', $request->toArray(), [], $request->idempotencyKey);
+        return SendTemplateResult::fromArray($result->requireData(), $result->replayed);
     }
 
     /**
      * Envia uma mensagem não-template sobre uma conversa com sessão ativa de 24h.
      *
+     * @throws \WonitTecnologia\Interage\Exception\SendFailedException o provedor recusou o envio (502); internalMessageId() traz o registro.
      * @throws InterageException
      */
     public function sendMessage(SendMessageRequest $request): SendMessageResult
     {
-        return SendMessageResult::fromArray($this->http->post(self::PATH . '/send', $request->toArray()) ?? []);
+        $result = $this->http->postWithResult(self::PATH . '/send', $request->toArray(), [], $request->idempotencyKey);
+        return SendMessageResult::fromArray($result->requireData(), $result->replayed);
     }
 
     /**
-     * Consulta o status de entrega pelo ID interno (internalMessageId dos envios).
+     * Consulta o status de entrega pelo ID interno: SendMessageResult::$internalMessageId,
+     * SendTemplateResult::$internalMessageId (só no envio com atendimento) ou
+     * SendFailedException::internalMessageId().
      *
      * @throws InterageException
      */
     public function getMessageStatus(int $internalMessageId): MessageStatus
     {
-        return MessageStatus::fromArray($this->http->get(self::PATH . '/status', ['message_id' => $internalMessageId]) ?? []);
+        return MessageStatus::fromArray($this->http->get(self::PATH . '/status', ['message_id' => $internalMessageId]));
     }
 }

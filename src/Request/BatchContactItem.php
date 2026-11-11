@@ -20,8 +20,12 @@ final class BatchContactItem
     /**
      * @param string                     $name        Nome do contato.
      * @param list<ContactIdentityInput> $identities  Formas de contato — ao menos uma.
+     * @param string|null                $cpf         CPF, com ou sem pontuação. null não envia; '' envia
+     *                                                vazio e, com CollisionPolicy::Overwrite, limpa o
+     *                                                CPF do contato existente.
      * @param array<string, string>      $customInfo  Campos personalizados (chave = key do campo
-     *                                                cadastrado na central). Só texto: números e
+     *                                                cadastrado e ativo na central; chave desconhecida
+     *                                                é erro no item). A API só aceita texto: números e
      *                                                datas vão como string (ex.: '1990-05-20').
      * @param list<int>                  $labels      NÚMEROS das etiquetas (o número sequencial
      *                                                exibido em Admin → Contatos → Etiquetas), não
@@ -78,7 +82,7 @@ final class BatchContactItem
             $identities[] = $identity->toArray();
         }
 
-        return Payload::compact([
+        $payload = Payload::compact([
             'name' => $this->name,
             'identities' => $identities,
             'cpf' => $this->cpf,
@@ -89,5 +93,10 @@ final class BatchContactItem
             'labels' => array_values($this->labels),
             'replace_name' => $this->replaceName,
         ]);
+        if ($this->cpf === '') {
+            // cpf vazio é enviado: com CollisionPolicy::Overwrite, limpa o CPF do contato existente.
+            $payload['cpf'] = '';
+        }
+        return $payload;
     }
 }

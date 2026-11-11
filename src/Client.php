@@ -12,6 +12,7 @@ use WonitTecnologia\Interage\Resource\Contacts;
 use WonitTecnologia\Interage\Resource\Messages;
 use WonitTecnologia\Interage\Resource\Omni;
 use WonitTecnologia\Interage\Resource\Telephony;
+use WonitTecnologia\Interage\Webhook\Webhooks;
 
 /**
  * Ponto de entrada do SDK da API pública de clientes da plataforma Interage+ (Wonit).
@@ -22,7 +23,7 @@ use WonitTecnologia\Interage\Resource\Telephony;
 final class Client
 {
     /** Versão do SDK, enviada no User-Agent (interage-sdk-php/<VERSION>). */
-    public const VERSION = '0.1.1';
+    public const VERSION = '0.2.0';
 
     /** Campanhas de disparo WhatsApp (criar com CSV, listar, iniciar, pausar, cancelar, remover). */
     public readonly Campaigns $campaigns;
@@ -34,6 +35,8 @@ final class Client
     public readonly Contacts $contacts;
     /** Ramais, histórico de ligações, click-to-call e gravações. */
     public readonly Telephony $telephony;
+    /** Verificação da assinatura e leitura das entregas de webhook. */
+    public readonly Webhooks $webhooks;
 
     /**
      * @param string       $baseUrl Domínio do seu tenant (ex.: SEU-TENANT.wonit.cloud). Sem scheme,
@@ -62,6 +65,8 @@ final class Client
             $options->transport ?? new CurlTransport(),
             $options->timeout,
             'interage-sdk-php/' . self::VERSION,
+            $options->connectTimeout,
+            $options->onResponse,
         );
 
         $this->campaigns = new Campaigns($http);
@@ -69,5 +74,6 @@ final class Client
         $this->omni = new Omni($http);
         $this->contacts = new Contacts($http);
         $this->telephony = new Telephony($http);
+        $this->webhooks = new Webhooks();
     }
 }

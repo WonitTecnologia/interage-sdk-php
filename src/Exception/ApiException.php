@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace WonitTecnologia\Interage\Exception;
 
 use WonitTecnologia\Interage\Http\Response;
+use WonitTecnologia\Interage\Model\RateLimit;
 
 /**
  * Erro HTTP (status >= 400) devolvido pela API. Cada status tem uma subclasse
@@ -14,11 +15,13 @@ use WonitTecnologia\Interage\Http\Response;
 class ApiException extends \RuntimeException implements InterageException
 {
     /**
-     * @param int         $statusCode Status HTTP da resposta.
-     * @param string      $apiStatus  Rótulo do erro no corpo (ex.: "NOT_FOUND").
-     * @param string      $apiMessage Mensagem legível da API (pt-BR).
-     * @param int|null    $retryAfter Segundos a esperar antes de tentar de novo (header Retry-After).
-     * @param string      $rawBody    Corpo bruto da resposta.
+     * @param int               $statusCode Status HTTP da resposta.
+     * @param string            $apiStatus  Rótulo do erro no corpo (ex.: "NOT_FOUND", "SEND_FAILED").
+     * @param string            $apiMessage Mensagem legível da API (pt-BR).
+     * @param int|null          $retryAfter Segundos a esperar antes de tentar de novo (header Retry-After; 429 e 503).
+     * @param string            $rawBody    Corpo bruto da resposta.
+     * @param array<mixed>|null $data       Campo `data` do erro, quando a API o envia (ex.: 502 SEND_FAILED).
+     * @param RateLimit|null    $rateLimit  Headers X-RateLimit-*, quando enviados.
      */
     public function __construct(
         public readonly int $statusCode,
@@ -26,6 +29,8 @@ class ApiException extends \RuntimeException implements InterageException
         public readonly string $apiMessage,
         public readonly ?int $retryAfter,
         public readonly string $rawBody,
+        public readonly ?array $data = null,
+        public readonly ?RateLimit $rateLimit = null,
     ) {
         parent::__construct(
             sprintf('interage: API retornou %d (%s): %s', $statusCode, $apiStatus, $apiMessage),
@@ -44,9 +49,11 @@ class ApiException extends \RuntimeException implements InterageException
         $apiStatus = isset($payload['status']) && is_string($payload['status']) && $payload['status'] !== ''
             ? $payload['status']
             : 'HTTP_' . $response->statusCode;
+        // Corpo fora do envelope (ex.: HTML de um proxy) fica só em $rawBody.
         $apiMessage = isset($payload['message']) && is_string($payload['message']) && $payload['message'] !== ''
             ? $payload['message']
-            : $response->body;
+            : sprintf('resposta HTTP %d sem o envelope de erro da API', $response->statusCode);
+        $data = isset($payload['data']) && is_array($payload['data']) ? $payload['data'] : null;
 
         $retryAfter = null;
         $header = $response->header('Retry-After');
@@ -60,12 +67,24 @@ class ApiException extends \RuntimeException implements InterageException
             $response->statusCode === 403 => ForbiddenException::class,
             $response->statusCode === 404 => NotFoundException::class,
             $response->statusCode === 409 => ConflictException::class,
+            $response->statusCode === 410 => GoneException::class,
+            $response->statusCode === 413 => PayloadTooLargeException::class,
             $response->statusCode === 422 => UnprocessableEntityException::class,
             $response->statusCode === 429 => TooManyRequestsException::class,
+            $response->statusCode === 502 && $apiStatus === 'SEND_FAILED' => SendFailedException::class,
+            $response->statusCode === 503 => ServiceUnavailableException::class,
             $response->statusCode >= 500 => ServerException::class,
             default => self::class,
         };
 
-        return new $class($response->statusCode, $apiStatus, $apiMessage, $retryAfter, $response->body);
+        return new $class(
+            $response->statusCode,
+            $apiStatus,
+            $apiMessage,
+            $retryAfter,
+            $response->body,
+            $data,
+            RateLimit::fromResponse($response),
+        );
     }
 }

@@ -27,13 +27,18 @@ final class CreateCampaignRequest
      * @param \DateTimeInterface|null  $startAt         Início do disparo.
      * @param \DateTimeInterface|null  $endAt           Limite do disparo (null = até concluir).
      * @param bool|null                $autoStart       true inicia sozinha em $startAt.
-     * @param array<string, mixed>     $settings        Configurações extras (ex.: ['delay_ms' => 1000]).
+     * @param array<string, mixed>     $settings        Configurações de envio: delay_ms (1-2000), max_retries (0-10),
+     *                                                  retry_delay_seconds (1-86400), dispatch_days ([0-6]) e
+     *                                                  dispatch_periods (até 3: [['start' => '08:00', 'end' => '18:00']]).
+     *                                                  Outra chave devolve 400.
      * @param bool|null                $replyWithoutContext true conta como resposta a primeira mensagem do
      *                                                  contato sem citar o disparo nem clicar em botão, se
      *                                                  chegar em $replyWindowHours e abrir conversa nova.
      *                                                  null = padrão da API (false).
      * @param int|null                 $replyWindowHours Janela em horas após o disparo (1 a 72).
      *                                                  null = padrão da API (24).
+     * @param string|null              $idempotencyKey  Header Idempotency-Key (até 128 caracteres): por 24h, repetir a
+     *                                                  chave devolve a campanha já criada, sem criar outra.
      */
     public function __construct(
         public readonly string $name,
@@ -50,6 +55,7 @@ final class CreateCampaignRequest
         public readonly array $settings = [],
         public readonly ?bool $replyWithoutContext = null,
         public readonly ?int $replyWindowHours = null,
+        public readonly ?string $idempotencyKey = null,
     ) {
     }
 

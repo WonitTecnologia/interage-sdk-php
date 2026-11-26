@@ -9,6 +9,8 @@ use WonitTecnologia\Interage\Exception\TooManyRequestsException;
 use WonitTecnologia\Interage\Exception\TransportException;
 use WonitTecnologia\Interage\Http\CurlTransport;
 use WonitTecnologia\Interage\Http\Request;
+use WonitTecnologia\Interage\Http\Response;
+use WonitTecnologia\Interage\Http\Transport;
 use WonitTecnologia\Interage\Internal\HttpClient;
 
 /**
@@ -85,7 +87,7 @@ final class CurlTransportTest extends TestCase
             'contatos.csv',
             $csv,
             'text/csv',
-        );
+        )->requireData();
 
         self::assertSame(['name' => 'Campanha "A"', 'template_params' => '["x"]'], $data['post']);
         self::assertSame('contatos.csv', $data['files']['file']['name']);
@@ -95,7 +97,20 @@ final class CurlTransportTest extends TestCase
     public function testPatchEDeleteSemCorpo(): void
     {
         self::assertSame('PATCH', $this->http()->patch('/api/public/eco')['method']);
-        self::assertSame('DELETE', $this->http()->delete('/api/public/eco')['method']);
+
+        // delete() não devolve o corpo: o que o servidor recebeu vem da resposta, pelo transporte.
+        $transporte = new class () implements Transport {
+            public ?Response $ultima = null;
+
+            public function send(Request $request): Response
+            {
+                return $this->ultima = (new CurlTransport())->send($request);
+            }
+        };
+        (new HttpClient('http://127.0.0.1:' . self::$port, 'sk_real', $transporte, 5.0, 'interage-sdk-php/teste'))->delete('/api/public/eco');
+        $eco = json_decode((string) $transporte->ultima?->body, true)['data'];
+        self::assertSame('DELETE', $eco['method']);
+        self::assertNull($eco['json']);
     }
 
     public function testErroHttpComRetryAfter(): void

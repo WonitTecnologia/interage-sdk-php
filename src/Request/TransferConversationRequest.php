@@ -24,10 +24,12 @@ final class TransferConversationRequest
         return new self(TransferTargetType::Queue, $queueId, null);
     }
 
-    /** Transfere para um agente (Omni::listAgents). */
-    public static function toUser(string $userId): self
+    /**
+     * Transfere para um agente (Omni::listAgents). $queueId, opcional, troca também a fila da conversa.
+     */
+    public static function toUser(string $userId, ?int $queueId = null): self
     {
-        return new self(TransferTargetType::User, null, $userId);
+        return new self(TransferTargetType::User, $queueId, $userId);
     }
 
     /**

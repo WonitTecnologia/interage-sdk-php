@@ -37,7 +37,7 @@ final class Telephony
     public function listExtensions(?string $search = null, ?int $page = null, ?int $pageSize = null): Page
     {
         $data = $this->http->get(self::PATH . '/ramais', ['search' => $search, 'page' => $page, 'page_size' => $pageSize]);
-        return Page::fromArray($data ?? [], static fn (array $i): Extension => Extension::fromArray($i));
+        return Page::fromArray($data, static fn (array $i): Extension => Extension::fromArray($i));
     }
 
     /**
@@ -45,8 +45,10 @@ final class Telephony
      *
      * @param \DateTimeInterface $dateFrom   Início do período (dia).
      * @param \DateTimeInterface $dateTo     Fim do período (dia).
-     * @param string|null        $extension  Ramal em origem OU destino (prefixo).
-     * @param string|null        $callResult ANSWERED | NO_ANSWER | BUSY | FAILED | ABANDONED | VOICEMAIL.
+     * @param string|null        $extension  Ramal exato em origem, destino, atendente ou transferência;
+     *                                        para prefixo, termine com * (ex.: '10*').
+     * @param string|null        $callResult ANSWERED | NO_ANSWER | BUSY | FAILED | ABANDONED | IVR_ENDED |
+     *                                        VOICEMAIL | UNAVAILABLE.
      * @param string|null        $callType   inbound | outbound | internal.
      * @param string|null        $cursor     Page::$nextCursor da página anterior (ignora $page).
      * @return Page<CallHistory>
@@ -79,7 +81,7 @@ final class Telephony
             'page_size' => $pageSize,
             'cursor' => $cursor,
         ]);
-        return Page::fromArray($data ?? [], static fn (array $i): CallHistory => CallHistory::fromArray($i));
+        return Page::fromArray($data, static fn (array $i): CallHistory => CallHistory::fromArray($i));
     }
 
     /**
@@ -89,7 +91,7 @@ final class Telephony
      */
     public function listActiveCalls(): ActiveCallList
     {
-        return ActiveCallList::fromArray($this->http->get(self::PATH . '/chamadas-ativas') ?? []);
+        return ActiveCallList::fromArray($this->http->get(self::PATH . '/chamadas-ativas'));
     }
 
     /**
@@ -101,13 +103,14 @@ final class Telephony
      */
     public function originateCall(OriginateCallRequest $request): OriginateCallResult
     {
-        return OriginateCallResult::fromArray($this->http->post(self::PATH . '/originate', $request->toArray()) ?? []);
+        return OriginateCallResult::fromArray($this->http->post(self::PATH . '/originate', $request->toArray()));
     }
 
     /**
      * Gera link temporário de download da gravação de uma ligação.
      *
      * @param int|null $expiresIn Validade em segundos (padrão da API: 3600; máximo: 604800).
+     * @throws \WonitTecnologia\Interage\Exception\GoneException gravação arquivada pela retenção (410), sem restauração.
      * @throws InterageException
      */
     public function createRecordingTempLink(string $callId, ?int $expiresIn = null): TempLink
@@ -117,6 +120,6 @@ final class Telephony
             null,
             ['expires_in' => $expiresIn],
         );
-        return TempLink::fromArray($data ?? []);
+        return TempLink::fromArray($data);
     }
 }

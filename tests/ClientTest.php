@@ -78,7 +78,10 @@ final class ClientTest extends TestCase
         yield '422' => [422, UnprocessableEntityException::class];
         yield '429' => [429, TooManyRequestsException::class];
         yield '500' => [500, ServerException::class];
-        yield '503' => [503, ServerException::class];
+        yield '410' => [410, \WonitTecnologia\Interage\Exception\GoneException::class];
+        yield '413' => [413, \WonitTecnologia\Interage\Exception\PayloadTooLargeException::class];
+        yield '502 (sem SEND_FAILED)' => [502, ServerException::class];
+        yield '503' => [503, \WonitTecnologia\Interage\Exception\ServiceUnavailableException::class];
         yield '418 (não mapeado)' => [418, ApiException::class];
     }
 
@@ -112,7 +115,7 @@ final class ClientTest extends TestCase
         }
     }
 
-    public function testErroComCorpoNaoJsonPreservaOTexto(): void
+    public function testErroComCorpoNaoJsonFicaEmRawBody(): void
     {
         $this->transport->respondRaw(502, '<html>Bad Gateway</html>');
         try {
@@ -120,7 +123,8 @@ final class ClientTest extends TestCase
             self::fail('esperava ServerException');
         } catch (ServerException $e) {
             self::assertSame('HTTP_502', $e->apiStatus);
-            self::assertSame('<html>Bad Gateway</html>', $e->apiMessage);
+            self::assertStringNotContainsString('<html>', $e->apiMessage, 'HTML do proxy não vira mensagem');
+            self::assertSame('<html>Bad Gateway</html>', $e->rawBody);
             self::assertNull($e->retryAfter);
         }
     }

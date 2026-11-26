@@ -38,7 +38,7 @@ final class Omni
     public function listQueues(?int $page = null, ?int $pageSize = null): Page
     {
         $data = $this->http->get(self::PATH . '/queues', ['page' => $page, 'page_size' => $pageSize]);
-        return Page::fromArray($data ?? [], static fn (array $i): Queue => Queue::fromArray($i));
+        return Page::fromArray($data, static fn (array $i): Queue => Queue::fromArray($i));
     }
 
     /**
@@ -50,14 +50,14 @@ final class Omni
     public function listAgents(?int $page = null, ?int $pageSize = null): Page
     {
         $data = $this->http->get(self::PATH . '/agents', ['page' => $page, 'page_size' => $pageSize]);
-        return Page::fromArray($data ?? [], static fn (array $i): Agent => Agent::fromArray($i));
+        return Page::fromArray($data, static fn (array $i): Agent => Agent::fromArray($i));
     }
 
     /**
      * Lista as conversas ativas.
      *
-     * @param ConversationStatus|string|null $status      Vazio = todas as ativas.
-     * @param string|null                    $channelType whatsapp | telegram | instagram | email.
+     * @param ConversationStatus|string|null $status      bot | ai_agent | queue | attending | coex. Vazio = todas as ativas.
+     * @param string|null                    $channelType whatsapp | telegram | instagram | facebook | webchat | email.
      * @return Page<Conversation>
      * @throws InterageException
      */
@@ -73,7 +73,7 @@ final class Omni
             'page' => $page,
             'page_size' => $pageSize,
         ]);
-        return Page::fromArray($data ?? [], static fn (array $i): Conversation => Conversation::fromArray($i));
+        return Page::fromArray($data, static fn (array $i): Conversation => Conversation::fromArray($i));
     }
 
     /**
@@ -87,18 +87,20 @@ final class Omni
             self::PATH . '/conversations/' . rawurlencode($protocol) . '/history',
             ['page' => $page, 'page_size' => $pageSize],
         );
-        return ConversationHistory::fromArray($data ?? []);
+        return ConversationHistory::fromArray($data);
     }
 
     /**
-     * Encerra uma conversa ativa.
+     * Encerra uma conversa ativa. $classification é obrigatória se a fila exigir e, com opções
+     * cadastradas na fila, precisa ser uma delas (senão a API responde 422).
      *
      * @throws InterageException
      */
-    public function closeConversation(string $protocol): CloseConversationResult
+    public function closeConversation(string $protocol, ?string $classification = null): CloseConversationResult
     {
-        $data = $this->http->post(self::PATH . '/conversations/' . rawurlencode($protocol) . '/close');
-        return CloseConversationResult::fromArray($data ?? []);
+        $body = $classification === null || $classification === '' ? null : ['classification' => $classification];
+        $data = $this->http->post(self::PATH . '/conversations/' . rawurlencode($protocol) . '/close', $body);
+        return CloseConversationResult::fromArray($data);
     }
 
     /**
@@ -111,7 +113,7 @@ final class Omni
     public function transferConversation(string $protocol, TransferConversationRequest $request): TransferConversationResult
     {
         $data = $this->http->post(self::PATH . '/conversations/' . rawurlencode($protocol) . '/transfer', $request->toArray());
-        return TransferConversationResult::fromArray($data ?? []);
+        return TransferConversationResult::fromArray($data);
     }
 
     /**
@@ -127,6 +129,6 @@ final class Omni
             null,
             ['expires_in' => $expiresIn],
         );
-        return TempLink::fromArray($data ?? []);
+        return TempLink::fromArray($data);
     }
 }

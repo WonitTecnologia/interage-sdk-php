@@ -13,8 +13,10 @@ use WonitTecnologia\Interage\Exception\ValidationException;
 final class SendMessageRequest
 {
     /**
-     * @param string $protocol Protocolo da conversa ativa.
-     * @param string $type     text | image | video | file | audio | sticker | location.
+     * @param string      $protocol       Protocolo da conversa ativa.
+     * @param string      $type           text | image | video | file | audio | sticker | location.
+     * @param string|null $idempotencyKey Header Idempotency-Key (até 128 caracteres) — ver SendTemplateRequest.
+     *                                    Com os construtores nomeados, use withIdempotencyKey().
      */
     public function __construct(
         public readonly string $protocol,
@@ -27,6 +29,7 @@ final class SendMessageRequest
         public readonly ?float $longitude = null,
         public readonly ?string $address = null,
         public readonly ?string $locationName = null,
+        public readonly ?string $idempotencyKey = null,
     ) {
     }
 
@@ -46,6 +49,17 @@ final class SendMessageRequest
     public static function location(string $protocol, float $latitude, float $longitude, ?string $name = null, ?string $address = null): self
     {
         return new self($protocol, 'location', latitude: $latitude, longitude: $longitude, address: $address, locationName: $name);
+    }
+
+    /**
+     * Cópia com o header Idempotency-Key definido.
+     */
+    public function withIdempotencyKey(string $key): self
+    {
+        return new self(
+            $this->protocol, $this->type, $this->text, $this->url, $this->caption, $this->filename,
+            $this->latitude, $this->longitude, $this->address, $this->locationName, $key,
+        );
     }
 
     /**

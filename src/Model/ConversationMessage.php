@@ -13,6 +13,9 @@ final class ConversationMessage
 {
     /**
      * @param ?string $mediaUrl Caminho da mídia no bucket — para baixar, gere um link com Omni::createMessageFileTempLink().
+     * @param bool $edited Conteúdo editado pelo remetente.
+     * @param ?\DateTimeImmutable $removedAt Apagada para todos pelo remetente; o conteúdo original permanece.
+     * @param list<MessageReaction> $reactions Reações, uma por remetente.
      */
     public function __construct(
         public readonly int $id,
@@ -25,6 +28,10 @@ final class ConversationMessage
         public readonly ?string $mediaMime,
         public readonly string $status,
         public readonly \DateTimeImmutable $createdAt,
+        public readonly ?string $mediaFileName = null,
+        public readonly bool $edited = false,
+        public readonly ?\DateTimeImmutable $removedAt = null,
+        public readonly array $reactions = [],
     ) {
     }
 
@@ -45,6 +52,10 @@ final class ConversationMessage
             Data::nullableString($data, 'media_mime'),
             Data::string($data, 'status'),
             Data::date($data, 'created_at'),
+            Data::nullableString($data, 'media_file_name'),
+            Data::bool($data, 'edited'),
+            Data::nullableDate($data, 'removed_at'),
+            Data::list($data, 'reactions', static fn (array $i): MessageReaction => MessageReaction::fromArray($i)),
         );
     }
 }

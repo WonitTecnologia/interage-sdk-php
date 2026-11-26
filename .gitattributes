@@ -1,0 +1,4 @@
+# Fora do pacote instalado pelo Composer.
+/tests export-ignore
+/tools export-ignore
+/phpunit.xml.dist export-ignore

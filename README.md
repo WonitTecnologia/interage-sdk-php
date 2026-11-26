@@ -1,5 +1,10 @@
 # interage-sdk-php
 
+> **Este guia é da v1 da API pública, que deixa de funcionar em 15/03/2027.** Tokens novos são
+> só da v2. Use o namespace `WonitTecnologia\Interage\V2` deste mesmo pacote — guia em
+> [README-v2.md](README-v2.md), com o [guia de migração](README-v2.md#migrar-da-v1). A v1 recebe só
+> correções até lá.
+
 SDK PHP oficial da **API pública de clientes** da plataforma **Interage+** (Wonit).
 
 - PHP **8.1+**, sem dependências — usa só as extensões `curl` e `json`.

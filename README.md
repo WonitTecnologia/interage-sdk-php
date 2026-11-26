@@ -440,6 +440,12 @@ http_response_code(200); // responda em menos de 5 s; processe em fila
 
 ---
 
+## Mudanças na 2.0.0
+
+- Nova: a API v2, no namespace `WonitTecnologia\Interage\V2` — guia em [README-v2.md](README-v2.md).
+- A v1 (este guia) não muda: nada a ajustar ao atualizar. A versão vai para 2.0.0 para ser a
+  mesma do SDK Go da v2; o User-Agent das duas passa a ser `interage-sdk-php/2.0.0`.
+
 ## Mudanças na 0.2.0
 
 Incompatíveis (ajuste ao atualizar):

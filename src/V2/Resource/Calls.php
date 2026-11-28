@@ -21,7 +21,7 @@ final class Calls extends Resource
      *
      * @param string|null $extension Ramal exato; com * no fim, prefixo (ex.: "10*").
      * @param string|null $direction inbound, outbound ou internal.
-     * @param string|null $result    answered, no_answer, busy, failed, abandoned, ivr_ended, voicemail ou unavailable.
+     * @param string|null $result    answered, no_answer, busy, failed, abandoned, ivr_ended, voicemail, unavailable ou blocked.
      * @param string|null $number    Trecho do número na origem ou no destino.
      * @return Page<Call>
      */

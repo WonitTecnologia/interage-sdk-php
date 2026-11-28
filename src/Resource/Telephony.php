@@ -48,7 +48,7 @@ final class Telephony
      * @param string|null        $extension  Ramal exato em origem, destino, atendente ou transferência;
      *                                        para prefixo, termine com * (ex.: '10*').
      * @param string|null        $callResult ANSWERED | NO_ANSWER | BUSY | FAILED | ABANDONED | IVR_ENDED |
-     *                                        VOICEMAIL | UNAVAILABLE.
+     *                                        VOICEMAIL | UNAVAILABLE | BLOCKED.
      * @param string|null        $callType   inbound | outbound | internal.
      * @param string|null        $cursor     Page::$nextCursor da página anterior (ignora $page).
      * @return Page<CallHistory>

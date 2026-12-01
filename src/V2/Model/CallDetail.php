@@ -33,7 +33,7 @@ final class CallDetail
      * @param string|null $extension
      * @param CallQueue|null $queue
      * @param CallAgent|null $agent
-     * @param string|null $result Valores: answered, no_answer, busy, failed, abandoned, ivr_ended, voicemail, unavailable.
+     * @param string|null $result Valores: answered, no_answer, busy, failed, abandoned, ivr_ended, voicemail, unavailable, blocked.
      * @param string|null $hangupCause
      * @param string|null $abandonReason
      * @param \DateTimeImmutable|null $answeredAt

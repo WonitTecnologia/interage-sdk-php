@@ -73,8 +73,9 @@ referência de cada campo está no `openapi.json` da v2
 
 ## Paginação
 
-`list` devolve uma `Page` (`items`, `nextCursor`, `total`, `hasNext()`). `all` é um gerador que
-percorre todas as páginas, pedindo a próxima só quando a anterior acaba:
+`list` devolve uma `Page` (`items`, `nextCursor`, `total`, `hasNext()`). `total` só vem na
+primeira página (`null` nas seguintes) e `nextCursor` só quando há mais itens. `all` é um gerador
+que percorre todas as páginas, pedindo a próxima só quando a anterior acaba:
 
 ```php
 foreach ($cli->contacts->all(phone: '5511999998888') as $contato) {
@@ -86,6 +87,18 @@ $pagina = $cli->contacts->list(pageSize: 100);
 while ($pagina->hasNext()) {
     $pagina = $cli->contacts->list(pageSize: 100, cursor: $pagina->nextCursor);
 }
+```
+
+Ao paginar à mão, repita os mesmos filtros e a mesma ordenação: o cursor só vale na consulta que
+o gerou (com outro filtro, a API responde 400 no campo `cursor`).
+
+### Ordenação
+
+As listas de cadastro (ramais, contatos, usuários, filas, instâncias, templates e campanhas)
+aceitam `sort` (o campo, descrito em cada `list`) e `order` (`asc` ou `desc`):
+
+```php
+$pagina = $cli->contacts->list(sort: 'created_at', order: 'desc');
 ```
 
 ## Erros

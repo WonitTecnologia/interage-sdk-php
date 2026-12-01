@@ -22,17 +22,19 @@ final class Campaigns extends Resource
      *
      * @param string|null $status pending, processing, ready, scheduled, running, paused, completed, canceled ou failed.
      * @param string|null $search Nome ou id.
+     * @param string|null $sort   Campo da ordenação: created_at (padrão, decrescente) ou name. Ao paginar, mantenha a mesma ordenação.
+     * @param string|null $order  asc ou desc (null = a direção padrão da lista).
      * @return Page<Campaign>
      */
-    public function list(?string $status = null, ?string $search = null, ?int $pageSize = null, ?string $cursor = null): Page
+    public function list(?string $status = null, ?string $search = null, ?int $pageSize = null, ?string $cursor = null, ?string $sort = null, ?string $order = null): Page
     {
-        return $this->lista('campaigns.list', ['status' => $status, 'search' => $search, 'page_size' => $pageSize, 'cursor' => $cursor], Campaign::fromArray(...));
+        return $this->lista('campaigns.list', ['status' => $status, 'search' => $search, 'page_size' => $pageSize, 'cursor' => $cursor, 'sort' => $sort, 'order' => $order], Campaign::fromArray(...));
     }
 
     /** @return \Generator<int, Campaign> */
-    public function all(?string $status = null, ?string $search = null, ?int $pageSize = null): \Generator
+    public function all(?string $status = null, ?string $search = null, ?int $pageSize = null, ?string $sort = null, ?string $order = null): \Generator
     {
-        return self::todas(fn (?string $c): Page => $this->list($status, $search, $pageSize, $c));
+        return self::todas(fn (?string $c): Page => $this->list($status, $search, $pageSize, $c, $sort, $order));
     }
 
     /** O detalhe da campanha. */

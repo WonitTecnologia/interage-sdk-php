@@ -24,11 +24,13 @@ final class Extensions extends Resource
      *
      * @param string|null $search Número (começa com) ou nome (contém).
      * @param string|null $status offline, in_call, dnd ou online.
+     * @param string|null $sort   Campo da ordenação: number (padrão) ou name. Ao paginar, mantenha a mesma ordenação.
+     * @param string|null $order  asc ou desc (null = a direção padrão da lista).
      * @return Page<Extension>
      */
-    public function list(?string $search = null, ?string $status = null, ?int $pageSize = null, ?string $cursor = null): Page
+    public function list(?string $search = null, ?string $status = null, ?int $pageSize = null, ?string $cursor = null, ?string $sort = null, ?string $order = null): Page
     {
-        return $this->lista('extensions.list', ['search' => $search, 'status' => $status, 'page_size' => $pageSize, 'cursor' => $cursor], Extension::fromArray(...));
+        return $this->lista('extensions.list', ['search' => $search, 'status' => $status, 'page_size' => $pageSize, 'cursor' => $cursor, 'sort' => $sort, 'order' => $order], Extension::fromArray(...));
     }
 
     /**
@@ -36,9 +38,9 @@ final class Extensions extends Resource
      *
      * @return \Generator<int, Extension>
      */
-    public function all(?string $search = null, ?string $status = null, ?int $pageSize = null): \Generator
+    public function all(?string $search = null, ?string $status = null, ?int $pageSize = null, ?string $sort = null, ?string $order = null): \Generator
     {
-        return self::todas(fn (?string $c): Page => $this->list($search, $status, $pageSize, $c));
+        return self::todas(fn (?string $c): Page => $this->list($search, $status, $pageSize, $c, $sort, $order));
     }
 
     /** O detalhe do ramal pelo número. */

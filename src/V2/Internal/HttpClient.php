@@ -65,7 +65,7 @@ final class HttpClient
             $itens,
             isset($pag['next_cursor']) && $pag['next_cursor'] !== '' ? (string) $pag['next_cursor'] : null,
             (int) ($pag['page_size'] ?? 0),
-            (int) ($pag['total'] ?? 0),
+            isset($pag['total']) ? (int) $pag['total'] : null,
         );
     }
 

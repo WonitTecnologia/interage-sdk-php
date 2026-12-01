@@ -23,13 +23,15 @@ final class Contacts extends Resource
      * @param string|null $name   Nome ou empresa (contém).
      * @param string|null $phone  Número de telefone.
      * @param int|null    $group  Id do grupo de contatos.
+     * @param string|null $sort   Campo da ordenação: name (padrão) ou created_at. Ao paginar, mantenha a mesma ordenação.
+     * @param string|null $order  asc ou desc (null = a direção padrão da lista).
      * @return Page<Contact>
      */
-    public function list(?string $search = null, ?string $name = null, ?string $phone = null, ?int $group = null, ?int $pageSize = null, ?string $cursor = null): Page
+    public function list(?string $search = null, ?string $name = null, ?string $phone = null, ?int $group = null, ?int $pageSize = null, ?string $cursor = null, ?string $sort = null, ?string $order = null): Page
     {
         return $this->lista('contacts.list', [
             'search' => $search, 'name' => $name, 'phone' => $phone, 'group' => $group,
-            'page_size' => $pageSize, 'cursor' => $cursor,
+            'page_size' => $pageSize, 'cursor' => $cursor, 'sort' => $sort, 'order' => $order,
         ], Contact::fromArray(...));
     }
 
@@ -38,9 +40,9 @@ final class Contacts extends Resource
      *
      * @return \Generator<int, Contact>
      */
-    public function all(?string $search = null, ?string $name = null, ?string $phone = null, ?int $group = null, ?int $pageSize = null): \Generator
+    public function all(?string $search = null, ?string $name = null, ?string $phone = null, ?int $group = null, ?int $pageSize = null, ?string $sort = null, ?string $order = null): \Generator
     {
-        return self::todas(fn (?string $c): Page => $this->list($search, $name, $phone, $group, $pageSize, $c));
+        return self::todas(fn (?string $c): Page => $this->list($search, $name, $phone, $group, $pageSize, $c, $sort, $order));
     }
 
     /** O contato pelo id. */

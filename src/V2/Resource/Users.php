@@ -20,20 +20,22 @@ final class Users extends Resource
      * @param string|null $chatStatus  online, paused ou offline.
      * @param string|null $voiceStatus online, paused ou offline.
      * @param string|null $queueId     Fila de chat ou de voz (queues->list()).
+     * @param string|null $sort   Campo da ordenação: name (padrão) ou email. Ao paginar, mantenha a mesma ordenação.
+     * @param string|null $order  asc ou desc (null = a direção padrão da lista).
      * @return Page<User>
      */
-    public function list(?string $search = null, ?string $chatStatus = null, ?string $voiceStatus = null, ?string $queueId = null, ?int $pageSize = null, ?string $cursor = null): Page
+    public function list(?string $search = null, ?string $chatStatus = null, ?string $voiceStatus = null, ?string $queueId = null, ?int $pageSize = null, ?string $cursor = null, ?string $sort = null, ?string $order = null): Page
     {
         return $this->lista('users.list', [
             'search' => $search, 'chat_status' => $chatStatus, 'voice_status' => $voiceStatus, 'queue_id' => $queueId,
-            'page_size' => $pageSize, 'cursor' => $cursor,
+            'page_size' => $pageSize, 'cursor' => $cursor, 'sort' => $sort, 'order' => $order,
         ], User::fromArray(...));
     }
 
     /** @return \Generator<int, User> */
-    public function all(?string $search = null, ?string $chatStatus = null, ?string $voiceStatus = null, ?string $queueId = null, ?int $pageSize = null): \Generator
+    public function all(?string $search = null, ?string $chatStatus = null, ?string $voiceStatus = null, ?string $queueId = null, ?int $pageSize = null, ?string $sort = null, ?string $order = null): \Generator
     {
-        return self::todas(fn (?string $c): Page => $this->list($search, $chatStatus, $voiceStatus, $queueId, $pageSize, $c));
+        return self::todas(fn (?string $c): Page => $this->list($search, $chatStatus, $voiceStatus, $queueId, $pageSize, $c, $sort, $order));
     }
 
     /** O usuário, com as filas dinâmicas de chat e de voz. */

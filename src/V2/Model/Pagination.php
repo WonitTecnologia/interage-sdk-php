@@ -15,13 +15,13 @@ final class Pagination
 {
     /**
      * @param int $pageSize
-     * @param int $total total de itens do filtro
      * @param string|null $nextCursor null quando não há próxima página
+     * @param int|null $total total de itens do filtro; só na primeira página (null nas seguintes)
      */
     public function __construct(
         public readonly int $pageSize,
-        public readonly int $total,
         public readonly ?string $nextCursor = null,
+        public readonly ?int $total = null,
     ) {
     }
 
@@ -33,8 +33,8 @@ final class Pagination
     {
         return new self(
             pageSize: Data::int($data, 'page_size'),
-            total: Data::int($data, 'total'),
             nextCursor: Data::nullableString($data, 'next_cursor'),
+            total: Data::nullableInt($data, 'total'),
         );
     }
 

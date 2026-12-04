@@ -23,7 +23,7 @@ use WonitTecnologia\Interage\Webhook\Webhooks;
 final class Client
 {
     /** Versão do SDK, enviada no User-Agent (interage-sdk-php/<VERSION>). */
-    public const VERSION = '2.0.1';
+    public const VERSION = '2.1.0';
 
     /** Campanhas de disparo WhatsApp (criar com CSV, listar, iniciar, pausar, cancelar, remover). */
     public readonly Campaigns $campaigns;

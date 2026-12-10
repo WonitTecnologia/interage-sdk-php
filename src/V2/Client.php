@@ -33,7 +33,7 @@ use WonitTecnologia\Interage\V2\Resource\Users;
 final class Client
 {
     /** Versão do SDK da v2, enviada no User-Agent (interage-sdk-php/<VERSION>). */
-    public const VERSION = '2.0.0';
+    public const VERSION = '2.2.0';
 
     /** Ramais: lista, detalhe, criar, alterar, excluir, não perturbe, desvios e senha SIP. */
     public readonly Extensions $extensions;

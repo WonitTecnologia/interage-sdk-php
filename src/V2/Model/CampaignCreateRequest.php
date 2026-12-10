@@ -9,8 +9,7 @@ namespace WonitTecnologia\Interage\V2\Model;
 use WonitTecnologia\Interage\V2\Internal\Data;
 
 /**
- * CampaignCreateRequest é a criação: JSON (contatos de grupos) ou a parte `campaign` do
- * multipart (contatos do CSV na parte `file`).
+ * CampaignCreateRequest é a criação: os contatos vêm em contacts ou de group_ids.
  */
 final class CampaignCreateRequest
 {
@@ -22,8 +21,8 @@ final class CampaignCreateRequest
      * @param string|null $startAt Início do disparo, ISO 8601 com fuso. Com auto_start, a campanha começa sozinha nessa hora.
      * @param string|null $endAt Limite do disparo, depois de start_at. Vazio = até concluir.
      * @param bool|null $autoStart
-     * @param list<int>|null $groupIds Grupos de contatos (ids de grupo, os de GET /contacts), quando os contatos não vêm de CSV. Até 20.
-     * @param string $collisionPolicy Com CSV, obrigatório: o que fazer com o contato que já existe — ignore (mantém), overwrite (sobrescreve nome, e-mail e empresa) ou update_empty (preenche só o vazio). Valores: ignore, overwrite, update_empty.
+     * @param list<CampaignContactInput>|null $contacts Quem recebe: até 10.000 contatos, cada um com os valores do template. Use contacts ou group_ids.
+     * @param list<int>|null $groupIds Grupos de contatos já cadastrados (ids de grupo, os de GET /contacts), no lugar de contacts. Até 20.
      * @param CampaignReply|null $reply
      * @param CampaignSettings|null $settings
      */
@@ -35,8 +34,8 @@ final class CampaignCreateRequest
         public readonly ?string $startAt = null,
         public readonly ?string $endAt = null,
         public readonly ?bool $autoStart = null,
+        public readonly ?array $contacts = null,
         public readonly ?array $groupIds = null,
-        public readonly string $collisionPolicy = '',
         public readonly ?CampaignReply $reply = null,
         public readonly ?CampaignSettings $settings = null,
     ) {
@@ -56,8 +55,8 @@ final class CampaignCreateRequest
             startAt: Data::nullableString($data, 'start_at'),
             endAt: Data::nullableString($data, 'end_at'),
             autoStart: Data::nullableBool($data, 'auto_start'),
+            contacts: Data::list($data, 'contacts', CampaignContactInput::fromArray(...)),
             groupIds: Data::list($data, 'group_ids'),
-            collisionPolicy: Data::string($data, 'collision_policy'),
             reply: Data::nullableObject($data, 'reply', CampaignReply::fromArray(...)),
             settings: Data::nullableObject($data, 'settings', CampaignSettings::fromArray(...)),
         );
@@ -77,8 +76,8 @@ final class CampaignCreateRequest
         $out['start_at'] = $this->startAt;
         $out['end_at'] = $this->endAt;
         $out['auto_start'] = $this->autoStart;
+        $out['contacts'] = $this->contacts === null ? null : array_map(static fn (CampaignContactInput $i): array => $i->toArray(), $this->contacts);
         $out['group_ids'] = $this->groupIds;
-        $out['collision_policy'] = $this->collisionPolicy;
         $out['reply'] = $this->reply === null ? null : $this->reply->toArray();
         $out['settings'] = $this->settings === null ? null : $this->settings->toArray();
         return $out;

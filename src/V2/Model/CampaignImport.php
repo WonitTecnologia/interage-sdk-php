@@ -14,19 +14,21 @@ use WonitTecnologia\Interage\V2\Internal\Data;
 final class CampaignImport
 {
     /**
-     * @param string $fileName Nome do CSV, ou "Grupos de contatos: …" quando os contatos vieram de grupos.
-     * @param string $status
+     * @param string $source De onde vieram os contatos: contacts (a lista do pedido), groups (grupos de contatos), file (CSV) ou conditions — os dois últimos, de campanhas criadas no painel. Valores: contacts, groups, file, conditions.
+     * @param string $status pending, processing, done ou failed. Valores: pending, processing, done, failed.
      * @param int $totalRows
      * @param int $processedRows
      * @param int $failedRows
+     * @param list<CampaignRejectedContact> $rejected Contatos que ficaram de fora (telefone inválido, repetido...), até 1.000.
      * @param string|null $error
      */
     public function __construct(
-        public readonly string $fileName,
+        public readonly string $source,
         public readonly string $status,
         public readonly int $totalRows,
         public readonly int $processedRows,
         public readonly int $failedRows,
+        public readonly array $rejected,
         public readonly ?string $error = null,
     ) {
     }
@@ -38,11 +40,12 @@ final class CampaignImport
     public static function fromArray(array $data): self
     {
         return new self(
-            fileName: Data::string($data, 'file_name'),
+            source: Data::string($data, 'source'),
             status: Data::string($data, 'status'),
             totalRows: Data::int($data, 'total_rows'),
             processedRows: Data::int($data, 'processed_rows'),
             failedRows: Data::int($data, 'failed_rows'),
+            rejected: Data::list($data, 'rejected', CampaignRejectedContact::fromArray(...)),
             error: Data::nullableString($data, 'error'),
         );
     }
@@ -54,12 +57,13 @@ final class CampaignImport
     public function toArray(): array
     {
         $out = [];
-        $out['file_name'] = $this->fileName;
+        $out['source'] = $this->source;
         $out['status'] = $this->status;
         $out['total_rows'] = $this->totalRows;
         $out['processed_rows'] = $this->processedRows;
         $out['failed_rows'] = $this->failedRows;
         $out['error'] = $this->error;
+        $out['rejected'] = array_map(static fn (CampaignRejectedContact $i): array => $i->toArray(), $this->rejected);
         return $out;
     }
 }

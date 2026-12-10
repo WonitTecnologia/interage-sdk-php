@@ -63,7 +63,7 @@ foreach ($cli->calls->all(from: $fim->modify('-7 days'), to: $fim) as $ligacao) 
 | `$cli->users` | `/users` | `list`, `all`, `get` |
 | `$cli->conversations` | `/conversations` | `list`, `all` (histórico), `listActive`, `allActive`, `get`, `start`, `close`, `transfer`, `listMessages`, `allMessages`, `getMessage`, `sendMessage`, `fileLink` |
 | `$cli->messages` | `/messages` | `sendTemplate` (template avulso, fora de conversa) |
-| `$cli->campaigns` | `/campaigns` | `list`, `all`, `get`, `create`, `createFromCsv`, `start`, `pause`, `cancel`, `delete`, `listContacts`, `allContacts` |
+| `$cli->campaigns` | `/campaigns` | `list`, `all`, `get`, `create`, `start`, `pause`, `cancel`, `delete`, `listContacts`, `allContacts` |
 
 Os filtros são argumentos nomeados (`$cli->users->list(chatStatus: 'online')`). Os corpos são os
 modelos de `WonitTecnologia\Interage\V2\Model` (`ContactCreate`, `MessageTemplateRequest`...). A
@@ -177,25 +177,33 @@ $status = $cli->conversations->getMessage($envio->protocol, $msg->id)->status;
 ## Campanhas
 
 ```php
+use WonitTecnologia\Interage\V2\Model\CampaignContactInput;
 use WonitTecnologia\Interage\V2\Model\CampaignCreateRequest;
 use WonitTecnologia\Interage\V2\Model\CampaignCreateRequestTemplate;
 
-// Contatos de grupos.
+// Os contatos na própria chamada (até 10.000), cada um com os valores do template.
 $cp = $cli->campaigns->create(new CampaignCreateRequest(
     template: new CampaignCreateRequestTemplate(id: $template),
-    name: 'Black Friday',
+    name: 'Lembrete de consulta',
     instanceId: $instancia,
-    groupIds: [3],
+    contacts: [
+        new CampaignContactInput(phone: '5547999990001', name: 'Maria', variables: ['Maria', '20/12 às 08:30']),
+        new CampaignContactInput(phone: '5547999990002', name: 'João', variables: ['João', '20/12 às 09:00']),
+    ],
 ), idempotencyKey: $chave);
 
-// Contatos de um CSV (até 20 MB e 200.000 linhas); collisionPolicy é obrigatório.
-$cp = $cli->campaigns->createFromCsv(
-    new CampaignCreateRequest(template: new CampaignCreateRequestTemplate(id: $template), name: 'Black Friday', instanceId: $instancia, collisionPolicy: 'ignore'),
-    'contatos.csv',
-    file_get_contents('contatos.csv'),
-    idempotencyKey: $chave,
-);
+// Ou grupos de contatos já cadastrados, com a mesma mensagem para todos.
+$cp = $cli->campaigns->create(new CampaignCreateRequest(
+    template: new CampaignCreateRequestTemplate(id: $template, params: ['25/12']),
+    name: 'Aviso de feriado',
+    instanceId: $instancia,
+    groupIds: [3, 5],
+), idempotencyKey: $chave);
 ```
+
+Contato sem telefone ou com variável faltando recusa a criação inteira (`ApiException`, com o
+contato em `errors[].field`, ex.: `contacts[4].phone`). Telefone inválido ou repetido só fica de
+fora: depois da importação, aparece em `import->rejected` do `get`.
 
 Com a mesma `idempotencyKey`, repetir a criação (ex.: depois de um timeout) devolve a campanha já
 criada, em vez de disparar duas vezes. Guarde a chave (ex.: um uuid) e repita-a ao tentar de novo.
@@ -271,7 +279,7 @@ Leituras (`GET`) podem ser repetidas com segurança; para criar campanha, use a 
 | `messages->sendTemplate` | `messages->sendTemplate` (avulso) ou `conversations->start` (abre conversa) |
 | `messages->sendMessage` | `conversations->sendMessage($protocolo, ...)` |
 | `messages->getMessageStatus` | `conversations->getMessage($protocolo, $id)` |
-| `campaigns->*` | `campaigns->*` (e `createFromCsv`, `listContacts`, `idempotencyKey`) |
+| `campaigns->*` | `campaigns->*` (com `contacts` no lugar do CSV, `listContacts`, `idempotencyKey`) |
 | exceção por status (`NotFoundException`...) | `ApiException` com `errorCode` (`$e->is(ErrorCode::NOT_FOUND)`) |
 | `page`/`pageSize` | cursor (`all` ou `cursor:`) |
 

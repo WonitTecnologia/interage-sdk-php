@@ -15,7 +15,7 @@ final class CampaignCreateRequestTemplate
 {
     /**
      * @param string $id id do template (GET /templates), aprovado, da instância.
-     * @param list<string>|null $params Valores das variáveis, iguais para todos os contatos. Sem eles, os valores vêm dos dados do contato (colunas do CSV) pelo mapeamento do template.
+     * @param list<string>|null $params Valores das variáveis, iguais para todos os contatos. Sem eles, valem os variables de cada contato ou, sem esses, os dados do contato pelo mapeamento do template.
      */
     public function __construct(
         public readonly string $id = '',

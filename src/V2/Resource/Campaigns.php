@@ -7,12 +7,11 @@ namespace WonitTecnologia\Interage\V2\Resource;
 use WonitTecnologia\Interage\V2\Model\Campaign;
 use WonitTecnologia\Interage\V2\Model\CampaignContact;
 use WonitTecnologia\Interage\V2\Model\CampaignCreateRequest;
-use WonitTecnologia\Interage\V2\Internal\Routes;
 use WonitTecnologia\Interage\V2\Model\CampaignDetail;
 use WonitTecnologia\Interage\V2\Page;
 
 /**
- * Campanhas de disparo (/campaigns): criar (grupos ou CSV), listar, iniciar, pausar, cancelar,
+ * Campanhas de disparo (/campaigns): criar (lista de contatos ou grupos), listar, iniciar, pausar, cancelar,
  * remover e resultado por contato.
  */
 final class Campaigns extends Resource
@@ -44,7 +43,11 @@ final class Campaigns extends Resource
     }
 
     /**
-     * Cria a campanha com os contatos de grupos (groupIds).
+     * Cria a campanha. Quem recebe vem de $in->contacts (até 10.000, cada um com os valores do
+     * template em variables) ou de $in->groupIds (grupos de contatos já cadastrados, até 20) —
+     * nunca os dois. Contato sem telefone ou com variável faltando recusa a criação inteira
+     * (ApiException com errors[].field = "contacts[i]..."); telefone inválido ou repetido só
+     * fica de fora e aparece em import->rejected do detalhe (get), depois da importação.
      *
      * @param string|null $idempotencyKey Com a mesma chave, repetir a criação devolve a campanha
      *                                    já criada em vez de criar outra. Use uma chave por campanha
@@ -53,19 +56,6 @@ final class Campaigns extends Resource
     public function create(CampaignCreateRequest $in, ?string $idempotencyKey = null): CampaignDetail
     {
         return CampaignDetail::fromArray($this->obj($this->chamar('campaigns.create', [], $in->toArray(), [], self::chave($idempotencyKey))));
-    }
-
-    /**
-     * Cria a campanha com os contatos de um CSV (até 20 MB e 200.000 linhas). collisionPolicy
-     * é obrigatório e groupIds não vai.
-     *
-     * @param string $csv Conteúdo do CSV.
-     */
-    public function createFromCsv(CampaignCreateRequest $in, string $fileName, string $csv, ?string $idempotencyKey = null): CampaignDetail
-    {
-        $campanha = json_encode($in->toArray(), JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-        $r = $this->http->multipart(Routes::get('campaigns.create')->path(), ['campaign' => $campanha], 'file', $fileName, $csv, 'text/csv', self::chave($idempotencyKey));
-        return CampaignDetail::fromArray($this->obj($r));
     }
 
     /** Inicia o disparo. */

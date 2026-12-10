@@ -9,7 +9,8 @@ namespace WonitTecnologia\Interage\V2\Model;
 use WonitTecnologia\Interage\V2\Internal\Data;
 
 /**
- * CallAgent é o ramal que atendeu.
+ * CallAgent é o ramal que atendeu. Na chamada em curso, quem está com ela agora (o que recebeu
+ * a transferência); name é o nome cadastrado do ramal.
  */
 final class CallAgent
 {

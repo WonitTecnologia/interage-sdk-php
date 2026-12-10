@@ -10,6 +10,7 @@ use WonitTecnologia\Interage\V2\Client;
 use WonitTecnologia\Interage\V2\ErrorCode;
 use WonitTecnologia\Interage\V2\Exception\ApiException;
 use WonitTecnologia\Interage\V2\Exception\InvalidArgumentException;
+use WonitTecnologia\Interage\V2\Model\CampaignContactInput;
 use WonitTecnologia\Interage\V2\Model\CampaignCreateRequest;
 use WonitTecnologia\Interage\V2\Model\CampaignCreateRequestTemplate;
 use WonitTecnologia\Interage\V2\Model\ContactUpdate;
@@ -155,22 +156,31 @@ final class ClientTest extends TestCase
         }
     }
 
-    public function testCampanhaPorCsv(): void
+    public function testCampanhaComContatos(): void
     {
-        $this->t->data(['id' => 'k1', 'name' => 'BF', 'status' => 'pending', 'created_at' => '2026-11-15T10:00:00-03:00', 'updated_at' => '2026-11-15T10:00:00-03:00'], 201);
+        $this->t->data(['id' => 'k1', 'name' => 'BF', 'status' => 'pending', 'created_at' => '2026-11-15T10:00:00-03:00', 'updated_at' => '2026-11-15T10:00:00-03:00',
+            'import' => ['source' => 'contacts', 'status' => 'done', 'total_rows' => 2, 'processed_rows' => 1, 'failed_rows' => 1, 'error' => null,
+                'rejected' => [['index' => 1, 'phone' => '123', 'reason' => 'telefone inválido']]]], 201);
         $in = new CampaignCreateRequest(
             template: new CampaignCreateRequestTemplate(id: 'tpl'),
             name: 'BF',
             instanceId: 'wh',
-            collisionPolicy: 'ignore',
+            contacts: [
+                new CampaignContactInput(phone: '5547999990001', name: 'Maria', variables: ['Maria', '20/12']),
+                new CampaignContactInput(phone: '123', variables: ['João', '21/12']),
+            ],
         );
-        $c = $this->cli->campaigns->createFromCsv($in, 'contatos.csv', "telefone\n5511999998888\n", 'chave-1');
+        $c = $this->cli->campaigns->create($in, 'chave-1');
         $req = $this->t->last();
+        $corpo = json_decode((string) $req->body, true, flags: JSON_THROW_ON_ERROR);
         self::assertSame('k1', $c->id);
+        self::assertSame('contacts', $c->import?->source);
+        self::assertSame('telefone inválido', $c->import?->rejected[0]->reason);
         self::assertSame('chave-1', $req->headers['Idempotency-Key']);
-        self::assertStringStartsWith('multipart/form-data; boundary=', $req->headers['Content-Type']);
-        self::assertStringContainsString('name="file"; filename="contatos.csv"', (string) $req->body);
-        self::assertStringContainsString('"collision_policy":"ignore"', (string) $req->body);
+        self::assertSame(['Maria', '20/12'], $corpo['contacts'][0]['variables']);
+        self::assertSame('123', $corpo['contacts'][1]['phone']);
+        self::assertNull($corpo['group_ids']);
+        self::assertArrayNotHasKey('collision_policy', $corpo);
         self::assertStringEndsWith('/api/public/v2/campaigns', $req->url);
     }
 

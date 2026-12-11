@@ -64,6 +64,7 @@ foreach ($cli->calls->all(from: $fim->modify('-7 days'), to: $fim) as $ligacao) 
 | `$cli->conversations` | `/conversations` | `list`, `all` (histórico), `listActive`, `allActive`, `get`, `start`, `close`, `transfer`, `listMessages`, `allMessages`, `getMessage`, `sendMessage`, `fileLink` |
 | `$cli->messages` | `/messages` | `sendTemplate` (template avulso, fora de conversa) |
 | `$cli->campaigns` | `/campaigns` | `list`, `all`, `get`, `create`, `start`, `pause`, `cancel`, `delete`, `listContacts`, `allContacts` |
+| `$cli->surveys` | `/surveys` | `list`, `all`, `get`, `listResponses`, `allResponses`, `getResponse` |
 
 Os filtros são argumentos nomeados (`$cli->users->list(chatStatus: 'online')`). Os corpos são os
 modelos de `WonitTecnologia\Interage\V2\Model` (`ContactCreate`, `MessageTemplateRequest`...). A
@@ -207,6 +208,22 @@ fora: depois da importação, aparece em `import->rejected` do `get`.
 
 Com a mesma `idempotencyKey`, repetir a criação (ex.: depois de um timeout) devolve a campanha já
 criada, em vez de disparar duas vezes. Guarde a chave (ex.: um uuid) e repita-a ao tentar de novo.
+
+## Pesquisas
+
+```php
+// Números da pesquisa no período (sem período: últimos 30 dias).
+$p = $cli->surveys->get($pesquisaId, from: $inicio, to: $fim);
+echo "NPS: {$p->stats->nps?->score} de {$p->stats->answered} respostas\n";
+
+// Detratores do período (até 3 meses), com o comentário de cada um.
+foreach ($cli->surveys->allResponses(from: $inicio, to: $fim, surveyId: $pesquisaId, minScore: 0, maxScore: 6) as $r) {
+    if ($r->hasComment) {
+        $d = $cli->surveys->getResponse($r->id);
+        // $d->comment->text, ou $d->comment->audioUrl (link de 24 h)
+    }
+}
+```
 
 ## Webhooks
 

@@ -184,6 +184,32 @@ final class ClientTest extends TestCase
         self::assertStringEndsWith('/api/public/v2/campaigns', $req->url);
     }
 
+    public function testRespostasDePesquisa(): void
+    {
+        $this->t->data([['id' => 'r1', 'status' => 'answered', 'score' => 4, 'nps_category' => 'detractor', 'has_comment' => true,
+            'survey' => ['id' => 's1', 'name' => 'NPS', 'kind' => 'nps', 'type' => 'chat', 'scale' => ['from' => 0, 'to' => 10]],
+            'contact' => ['id' => null, 'name' => 'Maria', 'phone' => '5547999998888'], 'sent_at' => '2026-11-28T14:02:11-03:00',
+            'answered_at' => '2026-11-28T14:05:40-03:00']], 200, ['page_size' => 50, 'total' => 1, 'next_cursor' => null]);
+        $de = new \DateTimeImmutable('2026-11-01T00:00:00-03:00');
+        $p = $this->cli->surveys->listResponses(from: $de, to: $de->modify('+1 month'), status: 'answered', minScore: 0, maxScore: 6);
+        self::assertSame(['from' => '2026-11-01T00:00:00-03:00', 'to' => '2026-12-01T00:00:00-03:00', 'status' => 'answered',
+            'min_score' => '0', 'max_score' => '6'], $this->t->lastQuery());
+        self::assertStringEndsWith('/api/public/v2/surveys/responses', explode('?', $this->t->last()->url)[0]);
+        self::assertSame(4, $p->items[0]->score);
+        self::assertSame('detractor', $p->items[0]->npsCategory);
+        self::assertSame(10, $p->items[0]->survey->scale->to);
+
+        $this->t->data(['id' => 's1', 'name' => 'NPS', 'kind' => 'nps', 'type' => 'chat', 'active' => true, 'scale' => ['from' => 0, 'to' => 10],
+            'message' => null, 'follow_up_question' => null, 'created_at' => '2026-08-01T10:00:00-03:00', 'updated_at' => '2026-08-01T10:00:00-03:00',
+            'stats' => ['from' => '2026-11-01T00:00:00-03:00', 'to' => '2026-12-01T00:00:00-03:00', 'sent' => 10, 'answered' => 5, 'waiting' => 0,
+                'expired' => 5, 'invalid' => 0, 'response_rate' => 50.0, 'average_score' => 8.4, 'distribution' => [['score' => 10, 'count' => 3]],
+                'nps' => ['score' => 20, 'promoters' => 3, 'passives' => 1, 'detractors' => 1], 'csat' => null]]);
+        $s = $this->cli->surveys->get('s1');
+        self::assertSame([], $this->t->lastQuery());
+        self::assertSame(20, $s->stats->nps?->score);
+        self::assertNull($s->stats->csat);
+    }
+
     public function testExcluirSemCorpo(): void
     {
         $this->t->raw(204, '');

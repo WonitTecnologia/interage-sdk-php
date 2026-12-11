@@ -70,6 +70,11 @@ final class Routes
             'campaigns.pause' => new Route('POST', '/campaigns/{id}/pause'),
             'campaigns.cancel' => new Route('POST', '/campaigns/{id}/cancel'),
             'campaigns.contacts' => new Route('GET', '/campaigns/{id}/contacts'),
+
+            'surveys.list' => new Route('GET', '/surveys'),
+            'surveys.get' => new Route('GET', '/surveys/{id}'),
+            'surveys.responses' => new Route('GET', '/surveys/responses'),
+            'surveys.response' => new Route('GET', '/surveys/responses/{id}'),
         ];
     }
 

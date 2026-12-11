@@ -18,6 +18,7 @@ use WonitTecnologia\Interage\V2\Resource\Instances;
 use WonitTecnologia\Interage\V2\Resource\Messages;
 use WonitTecnologia\Interage\V2\Resource\Queues;
 use WonitTecnologia\Interage\V2\Resource\Templates;
+use WonitTecnologia\Interage\V2\Resource\Surveys;
 use WonitTecnologia\Interage\V2\Resource\Users;
 
 /**
@@ -55,6 +56,8 @@ final class Client
     public readonly Messages $messages;
     /** Campanhas de disparo. */
     public readonly Campaigns $campaigns;
+    /** Pesquisas de satisfação: configuração, números (NPS, CSAT, média) e respostas. */
+    public readonly Surveys $surveys;
 
     private readonly HttpClient $http;
 
@@ -94,6 +97,7 @@ final class Client
         $this->conversations = new Conversations($this->http);
         $this->messages = new Messages($this->http);
         $this->campaigns = new Campaigns($this->http);
+        $this->surveys = new Surveys($this->http);
     }
 
     /**
